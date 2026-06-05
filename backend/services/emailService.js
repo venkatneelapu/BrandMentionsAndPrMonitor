@@ -1,0 +1,240 @@
+const nodemailer = require("nodemailer");
+
+const transporter =
+  nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+      user:
+        process.env.EMAIL_USER,
+      pass:
+        process.env.EMAIL_PASS,
+    },
+  });
+
+const verifyEmailConfig =
+  async () => {
+    try {
+      await transporter.verify();
+
+      console.log(
+        "✅ Email Service Ready"
+      );
+
+      return true;
+    } catch (error) {
+      console.error(
+        "❌ Email Configuration Error:",
+        error.message
+      );
+
+      return false;
+    }
+  };
+
+const sendEmail =
+  async ({
+    to,
+    subject,
+    html,
+  }) => {
+    try {
+      const mailOptions = {
+        from: `"Brand Monitor AI" <${process.env.EMAIL_USER}>`,
+        to,
+        subject,
+        html,
+      };
+
+      const info =
+        await transporter.sendMail(
+          mailOptions
+        );
+
+      console.log(
+        "📧 Email Sent:",
+        info.messageId
+      );
+
+      return {
+        success: true,
+        messageId:
+          info.messageId,
+      };
+    } catch (error) {
+      console.error(
+        "Email Error:",
+        error.message
+      );
+
+      return {
+        success: false,
+        error:
+          error.message,
+      };
+    }
+  };
+
+const sendTestEmail =
+  async (email) => {
+    return await sendEmail({
+      to: email,
+      subject:
+        "Brand Monitor AI Test Email",
+      html: `
+        <div style="font-family:Arial;padding:20px;">
+          <h2>
+            Email Service Working
+          </h2>
+
+          <p>
+            Your Brand Monitor AI email alerts are configured successfully.
+          </p>
+
+          <p>
+            This is a test email.
+          </p>
+        </div>
+      `,
+    });
+  };
+
+const sendRiskAlert =
+  async ({
+    email,
+    keyword,
+    riskLevel,
+    title,
+  }) => {
+    const html = `
+      <div style="font-family:Arial;padding:20px;">
+        <h2 style="color:#dc2626;">
+          🚨 High Risk Brand Alert
+        </h2>
+
+        <p>
+          A potentially harmful mention has been detected.
+        </p>
+
+        <hr />
+
+        <p>
+          <strong>Brand:</strong>
+          ${keyword}
+        </p>
+
+        <p>
+          <strong>Risk Level:</strong>
+          ${riskLevel}
+        </p>
+
+        <p>
+          <strong>Article:</strong>
+          ${title}
+        </p>
+
+        <hr />
+
+        <p>
+          Please review this mention immediately.
+        </p>
+      </div>
+    `;
+
+    return await sendEmail({
+      to: email,
+      subject:
+        `🚨 ${keyword} Risk Alert`,
+      html,
+    });
+  };
+
+const sendWeeklyReport =
+  async ({
+    email,
+    keyword,
+    totalMentions,
+    positiveMentions,
+    negativeMentions,
+    summary,
+  }) => {
+    const html = `
+      <div style="font-family:Arial;padding:20px;">
+        <h2>
+          📊 Weekly Brand Report
+        </h2>
+
+        <hr />
+
+        <p>
+          <strong>Brand:</strong>
+          ${keyword}
+        </p>
+
+        <p>
+          <strong>Total Mentions:</strong>
+          ${totalMentions}
+        </p>
+
+        <p>
+          <strong>Positive:</strong>
+          ${positiveMentions}
+        </p>
+
+        <p>
+          <strong>Negative:</strong>
+          ${negativeMentions}
+        </p>
+
+        <hr />
+
+        <h3>
+          Executive Summary
+        </h3>
+
+        <p>
+          ${summary}
+        </p>
+      </div>
+    `;
+
+    return await sendEmail({
+      to: email,
+      subject:
+        `📊 Weekly Report - ${keyword}`,
+      html,
+    });
+  };
+
+const sendAdminNotification =
+  async ({
+    email,
+    subject,
+    message,
+  }) => {
+    const html = `
+      <div style="font-family:Arial;padding:20px;">
+        <h2>
+          Admin Notification
+        </h2>
+
+        <p>
+          ${message}
+        </p>
+      </div>
+    `;
+
+    return await sendEmail({
+      to: email,
+      subject,
+      html,
+    });
+  };
+
+module.exports = {
+  verifyEmailConfig,
+  sendEmail,
+  sendTestEmail,
+  sendRiskAlert,
+  sendWeeklyReport,
+  sendAdminNotification,
+};
