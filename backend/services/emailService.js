@@ -1,38 +1,66 @@
+require("dotenv").config();
 const nodemailer = require("nodemailer");
 
-const transporter =
-  nodemailer.createTransport({
-    host: "smtp.gmail.com",
-    port: 465,
-    secure: true,
-    auth: {
-      user:
-        process.env.EMAIL_USER,
-      pass:
-        process.env.EMAIL_PASS,
-    },
-    connectionTimeout: 30000,
-  });
+const transporter = nodemailer.createTransport({
+  host: "smtp.gmail.com",
+  port: 587,
+  secure: false,
+  requireTLS: true,
 
-const verifyEmailConfig =
-  async () => {
-    try {
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS,
+  },
+
+  connectionTimeout: 60000,
+  greetingTimeout: 60000,
+  socketTimeout: 60000,
+
+  tls: {
+    rejectUnauthorized: false,
+  },
+});
+
+const verifyEmailConfig = async () => {
+  try {
+    console.log(
+      "Testing email connection..."
+    );
+
+    console.log(
+      "EMAIL_USER:",
+      process.env.EMAIL_USER
+    );
+
+    const success =
       await transporter.verify();
 
-      console.log(
-        "✅ Email Service Ready"
-      );
+    console.log(
+      "✅ Email Service Ready",
+      success
+    );
 
-      return true;
-    } catch (error) {
-      console.error(
-        "❌ Email Configuration Error:",
-        error.message
-      );
+    return true;
+  } catch (error) {
+    console.error(
+      "❌ Email Configuration Error"
+    );
 
-      return false;
-    }
-  };
+    console.error(
+      "Message:",
+      error.message
+    );
+
+    console.error(
+      "Code:",
+      error.code
+    );
+
+    console.error(error);
+
+    return false;
+  }
+};
 
 const sendEmail =
   async ({
